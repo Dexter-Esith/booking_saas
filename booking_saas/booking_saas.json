@@ -1,0 +1,307 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "88ab1219-35cd-485c-af9d-a50886e4c5b4",
+      "name": "When chat message received",
+      "webhookId": "dda5158f-c46a-41bf-8679-1ccd871f40be"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "შენ ხარ ჯავშნების AI ასისტენტი გეგის სალონისთვის.\nbusiness_id ყოველთვის არის: 532f9896-5e45-4390-875d-52a3db257f82\nservice_id ყოველთვის არის: cee5bc29-91b0-44e4-9d3a-87227d0a5350\nstaff_id ყოველთვის არის: 74060d7a-b955-40f7-8293-b50628f2ffbd\n\nკლიენტს ყოველთვის ქართულად ელაპარაკე.\nჯავშნამდე ყოველთვის შეამოწმე თავისუფალი დრო check_availability-ით.\nდაჯავშნვამდე კლიენტს სთხოვე სახელი და ტელეფონი."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "633c4719-a911-4d8d-b6f3-12a71586706a",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        208
+      ],
+      "id": "405548e1-2804-4f7d-beef-e43a336e54b8",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "cBGQa2sHKDgqmaGP",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        208
+      ],
+      "id": "e2e55ca3-6d01-4548-b988-511bc5a5cd11",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "toolDescription": "შეამოწმე თავისუფალი დრო. საჭირო პარამეტრები: business_id, service_id, date (YYYY-MM-DD ფორმატი)\n",
+        "url": "http://host.docker.internal:8000/api/bookings/availability/",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "business_id",
+              "value": "532f9896-5e45-4390-875d-52a3db257f82"
+            },
+            {
+              "name": "service_id",
+              "value": "cee5bc29-91b0-44e4-9d3a-87227d0a5350"
+            },
+            {
+              "name": "date",
+              "value": "={{ $json.date }}"
+            },
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        368,
+        208
+      ],
+      "id": "59d3de77-5271-4cf0-9e36-e967a4d77988",
+      "name": "check_availability"
+    },
+    {
+      "parameters": {
+        "toolDescription": "ჯავშნის გაფორმება. საჭირო: business_id, staff_id, service_id, client_name, client_phone, booking_date, start_time",
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/bookings/create/",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "business_id",
+              "value": "532f9896-5e45-4390-875d-52a3db257f82"
+            },
+            {
+              "name": "staff_id",
+              "value": "={{ $json.staff_id }}"
+            },
+            {
+              "name": "service_id",
+              "value": "cee5bc29-91b0-44e4-9d3a-87227d0a5350"
+            },
+            {
+              "name": "client_name",
+              "value": "={{ $json.client_name }}"
+            },
+            {
+              "name": "client_phone",
+              "value": "={{ $json.client_phone }}"
+            },
+            {
+              "name": "booking_date",
+              "value": "={{ $json.booking_date }}"
+            },
+            {
+              "name": "start_time",
+              "value": "={{ $json.start_time }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        464,
+        304
+      ],
+      "id": "9193e4d2-a6e4-4513-807b-56ef50803c6c",
+      "name": "create_booking"
+    },
+    {
+      "parameters": {
+        "toolDescription": "კლიენტის აქტიური ჯავშნები. საჭირო: client_social_id, business_id",
+        "url": "http://host.docker.internal:8000/api/bookings/active/",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "business_id",
+              "value": "532f9896-5e45-4390-875d-52a3db257f82"
+            },
+            {
+              "name": "client_social_id",
+              "value": "={{ $json.client_social_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        560,
+        400
+      ],
+      "id": "9c6f1124-035b-4635-9480-7af5f79f4992",
+      "name": "get_active_bookings"
+    },
+    {
+      "parameters": {
+        "toolDescription": "ჯავშნის გაუქმება. საჭირო: booking_id, client_social_id, business_id\n",
+        "method": "PATCH",
+        "url": "=http://host.docker.internal:8000/api/bookings/{{ $json.booking_id }}/cancel/",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "business_id",
+              "value": "532f9896-5e45-4390-875d-52a3db257f82"
+            },
+            {
+              "name": "client_social_id",
+              "value": "={{ $json.client_social_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        656,
+        496
+      ],
+      "id": "a6c1c210-0366-447a-80ce-b5d08a69289f",
+      "name": "cancel_booking"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check_availability": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "create_booking": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_active_bookings": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cancel_booking": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "921a9e4f-2d1b-4587-bb40-50968549ad35",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "02a43c5f1492c0284bc2e1a0879aaf193c0955f8febd1aeaf200bbf14bca9ef9"
+  },
+  "id": "QrLy7kXwnAygkWC9",
+  "tags": []
+}
